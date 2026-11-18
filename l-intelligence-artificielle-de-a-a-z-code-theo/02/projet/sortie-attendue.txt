@@ -1,0 +1,284 @@
+
+==================================================================
+HexaPython - Épisode 2 : la descente de gradient
+==================================================================
+Une bille sans carte ni boussole : elle ne sent que la pente sous elle.
+
+--- b002 - Le coût de la recherche exhaustive ---
+Épisode 1 : 2 boutons x 100 crans = 10000 essais, instantané.
+GPT-3 : 175 milliards de boutons -> 100 puissance 175 milliards d'essais.
+Impossible : il faut une méthode qui ne teste presque rien.
+
+==================================================================
+PARTIE 1 - La dérivée : la pente sous nos pieds
+==================================================================
+
+--- b006 - Mesurer la pente à tâtons ---
+0 -6.0
+3 0.0
+5 4.0
+
+--- b007 - Le signe donne la direction ---
+x = 0 | pente = -6 | le terrain descend vers la droite : on part à droite
+x = 3 | pente = +0 | sol parfaitement plat : le randonneur s'arrête tout seul
+x = 5 | pente = +4 | le terrain monte vers la droite : on repart à gauche
+
+--- b009 - La règle du randonneur : 30 pas de 0.1 depuis x = 0 ---
+pente mesurée en 0 : -6.0 | formule exacte en 0 : -6
+1 0.6
+2 1.08
+3 1.464
+10 2.6779
+30 2.9963
+longueur des pas n°1, 2, 3 et 30 : [0.6, 0.48, 0.384, 0.0009]
+
+--- b010 - Le cœur de tout entraînement ---
+1. mesurer la pente là où l'on est
+2. faire un pas dans l'autre sens
+3. recommencer jusqu'à ce que le sol soit plat
+
+==================================================================
+PARTIE 2 - Le gradient : une pente par bouton
+==================================================================
+
+--- b012 - Le gradient au point (4, 2) ---
+28
+(8, 12)
+mesuré à tâtons : (8.00, 12.00) -> on marche à l'opposé
+
+--- b014 - Trois pas sur le bol ---
+1 3.200 0.800 12.160
+2 2.560 0.320 6.861
+3 2.048 0.128 4.243
+
+--- b015 - La rampe de skate : la bille rebondit de paroi en paroi ---
+pas 1 : a (le long de la vallée) =  9.620 | b (d'une paroi à l'autre) = -0.900
+pas 2 : a (le long de la vallée) =  9.254 | b (d'une paroi à l'autre) = +0.810
+pas 3 : a (le long de la vallée) =  8.903 | b (d'une paroi à l'autre) = -0.729
+pas 4 : a (le long de la vallée) =  8.564 | b (d'une paroi à l'autre) = +0.656
+pas 5 : a (le long de la vallée) =  8.239 | b (d'une paroi à l'autre) = -0.590
+pas 6 : a (le long de la vallée) =  7.926 | b (d'une paroi à l'autre) = +0.531
+b change de signe à chaque pas, alors que a n'avance presque pas.
+
+==================================================================
+PARTIE 3 - Le taxi : la descente batch sur de vraies données
+==================================================================
+
+--- b016 - Coût et gradient au départ (w = b = 0) ---
+41.0
+(-35.0, -12.0)
+Deux pentes négatives : il faut augmenter w et b.
+
+--- b017 - Mille pas de descente batch (pas = 0.05) ---
+0 0.00 0.00 41.00
+1 1.75 0.60 1.13
+2 2.04 0.70 0.04
+1000 2.00 1.00 0.00
+-> 1.00 € de prise en charge et 2.00 € par kilomètre
+
+--- b018 - La formule directe, et un pas trop grand ---
+moindres carrés : w = 2.00, b = 1.00 (même réponse)
+pas = 0.2 : le coût dépasse le milliard au pas n°11
+
+--- b019 - Une question d'échelle ---
+175 milliards de boutons en grains de riz : environ 4375 tonnes
+Et pourtant, la même règle : un gradient, un petit pas, on recommence.
+
+==================================================================
+PARTIE 4 - Un relief tourmenté : minimums locaux
+==================================================================
+
+--- b020 - Une bille trop sage reste dans le premier creux ---
+départ +2.0 -> arrêt en x = +1.131, altitude -1.070, pente +0.0000
+départ -2.0 -> arrêt en x = -1.301, altitude -3.514, pente -0.0000
+Les deux pentes finales sont nulles, mais un des deux fonds est plus bas.
+
+--- b037 - Avec des secousses qui s'atténuent, depuis x = +2 ---
+graine 0 : x final = +1.131 (creux secondaire)
+graine 1 : x final = -1.302 (vrai fond)
+graine 2 : x final = -1.301 (vrai fond)
+graine 3 : x final = +1.131 (creux secondaire)
+graine 4 : x final = -1.302 (vrai fond)
+3 bille(s) sur 5 sont sorties du creux secondaire.
+Ce n'est pas une garantie mathématique : c'est un effet fréquent.
+
+==================================================================
+PARTIE 5 - Le taux d'apprentissage
+==================================================================
+
+--- b021 - La règle : w = w - pas * pente ---
+Le 'pas' qui multiplie la pente s'appelle le taux d'apprentissage.
+
+--- b022 - Trois tailles de pas, dix pas chacune ---
+0.01 0.549 6.008
+0.4 3.0 0.0
+1.1 -15.575 345.038
+
+--- b024 - La divergence prise sur le fait (pas = 1.1) ---
+1 6.6 12.96
+2 -1.32 18.66
+3 8.18 26.87
+4 -3.22 38.7
+5 10.46 55.73
+6 -5.96 80.24
+À chaque pas, l'écart au fond est multiplié par -1.2
+
+--- b026 - Combien de pas pour passer sous 0.01 ? ---
+0.001 trop lent
+0.01 169
+0.1 16
+0.4 3
+0.9 16
+1.1 diverge
+
+--- b028 - La courbe du coût en dièses (pas = 0.1) ---
+0 #################################### 9.0
+1 ####################### 5.76
+2 ############## 3.69
+3 ######### 2.36
+4 ###### 1.51
+5 ### 0.97
+6 ## 0.62
+7 # 0.4
+graphique enregistré : sorties/courbes_cout.png
+
+--- b029 - La recette du praticien, sur le taxi (30 itérations par essai) ---
+départ 0.1 : 0.1 (descend)
+   pas retenu : 0.1
+départ 1 : 1 (explose) -> 0.1 (descend)
+   pas retenu : 0.1
+départ 0.0001 : 0.0001 (plate) -> 0.001 (descend) -> 0.003 (descend, affinage) -> 0.009 (descend, affinage) -> 0.027 (descend, affinage) -> 0.081 (descend, affinage)
+   pas retenu : 0.081
+
+--- b043 - Un petit outil de diagnostic (cuvette x², 4 points) ---
+1.5 -> ça diverge : pas divisé par 10 (coût 4 -> 256)
+0.001 -> trop lent : pas multiplié par 3 (coût 4 -> 3.95)
+0.1 -> bon réglage : on garde (coût 4 -> 1.05)
+
+--- b044 - Lire la courbe comme une baignoire ---
+baisse franche puis ralentit : tout va bien
+baisse d'un millimètre      : pas trop petit
+le niveau monte             : pas trop grand (ou signe inversé)
+
+==================================================================
+PARTIE 6 - Batch, stochastique et mini-batch
+==================================================================
+
+--- b031 - Un million d'exemples : combien coûte un pas ? ---
+batch           :   1000000 exemples par pas |         1 pas par époque
+mini-batch 64   :        64 exemples par pas |     15625 pas par époque
+mini-batch 256  :       256 exemples par pas |      3907 pas par époque
+SGD             :         1 exemples par pas |   1000000 pas par époque
+
+--- b032 - Chaque exemple a son avis (w = 2, le fond) ---
+exemple x=1 : gradient -2.0
+exemple x=2 : gradient -4.0
+exemple x=3 : gradient +6.0
+exemple x=4 : gradient +0.0
+moyenne du lot : +0.0
+
+--- b034 - Banc d'essai : même travail, 40 exemples lus chacun ---
+batch      : w = 1.606 en 10 pas
+mini-batch : w = 1.933 en 20 pas
+SGD        : w = 1.998 en 40 pas
+
+--- b036 - Le SGD fait trembler la bille déjà au fond ---
+après x=1 : w = 2.020
+après x=2 : w = 2.058
+après x=3 : w = 1.988
+après x=4 : w = 1.992
+
+--- b040 - Location de vélos : mini-lots de 2, 5000 époques ---
+mises à jour : 20000
+w = 2.0 | b = 1.0
+
+--- b041 - Comme dans un vrai projet : on mélange à chaque époque ---
+mises à jour : 20000
+w = 2.0 | b = 1.0 (graine 42)
+
+--- b042 - À retenir ---
+Dans les bibliothèques, 'SGD' désigne presque toujours du mini-batch.
+
+==================================================================
+PARTIE 7 - Les pièges classiques
+==================================================================
+
+--- b045 - Le livreur : des unités qui déforment le paysage ---
+en mètres : -102000
+en km     : -102
+étages    : -96
+
+mètres pas=1e-07 : poids distance=0.01093 poids étages=0.00007 | coût 558 -> 0.6428
+mètres pas=0.05 : diverge, le poids de la distance s'envole
+km     pas=0.05 : poids distance=10.00000 poids étages=1.00000 | coût 558 -> 0.0000
+Règle exacte de ces données : 10 min par km (0.01 par mètre) + 1 min par étage.
+
+--- b046 - Un + au lieu d'un - : la montée de gradient ---
+0 5.76
+1 8.29
+2 11.94
+
+--- b047 - L'ordre de vérification du mécanicien ---
+signe inversé, pas 0.1   -> le coût monte avec un petit pas : vérifiez le SIGNE
+cuvette x², pas 1.5      -> le coût monte avec un grand pas : divisez le pas par 10
+livreur en mètres        -> un poids ne bouge pas : vérifiez l'ÉCHELLE des variables
+cuvette x², pas 0.001    -> descente à pas de tortue : multipliez le pas par 3
+cuvette x², pas 0.1      -> tout va bien : on garde le réglage
+
+==================================================================
+PARTIE 8 - La bille dans sa montagne en 3D
+==================================================================
+
+--- b048 - La course complète, affichée tous les 5 pas ---
+pas  0 : x=-2.000 y=3.000 alt=29.000
+pas  5 : x=0.689 y=1.020 alt=2.719
+pas 10 : x=1.571 y=1.000 alt=1.184
+pas 15 : x=1.859 y=1.000 alt=1.020
+pas 20 : x=1.954 y=1.000 alt=1.002
+y se cale vite (pente 3 fois plus raide), x traîne encore.
+graphique enregistré : sorties/montagne.png
+
+--- b049 - La même boucle que pour les grands modèles ---
+Deux directions ici, des milliards là-bas : la règle ne change pas.
+
+==================================================================
+PARTIE 9 - Le défi du glacier
+==================================================================
+
+--- b052 - Solution : mini-batch par lots de 2, 3000 époques ---
+taux 0.0001 : trop lent
+taux 0.02 : ok, w=3.000 b=2.000
+taux 0.1 : diverge
+-> 30 cornets de plus par heure de soleil, 20 même par temps gris.
+
+--- b053 - Prolongement : où la bille décroche-t-elle ? (300 époques) ---
+batch (lots de 6)        : décroche à partir d'un taux de 0.065
+mini-batch (lots de 2)   : décroche à partir d'un taux de 0.065
+SGD (lots de 1)          : décroche à partir d'un taux de 0.070
+La frontière dépend de la taille des lots : on règle les deux ensemble.
+
+--- b057 - Quel taux fait converger le glacier le plus vite ? (lots de 2) ---
+taux 0.001  : 1528 époques
+taux 0.005  : 296 époques
+taux 0.01   : 143 époques
+taux 0.02   : 68 époques
+taux 0.025  : 53 époques
+taux 0.03   : 43 époques
+Le plus rapide ici : 0.03 (43 époques).
+Aviez-vous deviné ? Dites-le en commentaire !
+
+==================================================================
+RÉCAPITULATIF
+==================================================================
+1. La dérivée : la pente sous vos pieds (signe = direction, taille = raideur).
+2. Le gradient : une dérivée par bouton, il pointe vers la montée la plus raide.
+3. Le pas : position = position - taux * gradient, toujours la même ligne.
+4. Taux trop petit : la bille rampe. Trop grand : elle rebondit puis diverge.
+5. La courbe du coût est le thermomètre qui vous dit tout cela.
+6. Batch : tout lire avant chaque pas. SGD : un seul exemple. Mini-batch : un paquet.
+7. Quand ça coince : signe, puis taille du pas, puis échelle des variables.
+
+La règle du randonneur, qui ne vous quittera plus :
+    position = position - taux * pente
+
+Prochain épisode : la régression logistique, pour repérer les spams.
