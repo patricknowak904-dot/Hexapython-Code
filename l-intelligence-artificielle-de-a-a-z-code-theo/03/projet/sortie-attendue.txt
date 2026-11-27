@@ -1,0 +1,338 @@
+HexaPython - Épisode 3 : Régression logistique & classification
+Objectif : un détecteur de spam à plus de 95 % sur des e-mails jamais vus.
+
+======================================================================
+b002 - Une droite ne donne pas une probabilité
+======================================================================
+0 -> -0.2
+3 -> 0.1
+8 -> 0.6
+15 -> 1.3
+-> -20 % ou 130 % de spam : aucun sens pour une probabilité.
+
+======================================================================
+b004 / b005 - La sigmoïde écrase tout entre 0 et 1
+======================================================================
+-10 0.0
+-2 0.1192
+0 0.5
+2 0.8808
+10 1.0
+symétrie : sigmoide(2) + sigmoide(-2) = 1.0000
+en réalité, sigmoide(10) = 0.999955 : on frôle 1 sans le toucher
+
+======================================================================
+b007 - La sigmoïde branchée sur le score d'exclamations
+======================================================================
+0 -> 0.083
+3 -> 0.500
+8 -> 0.982
+15 -> 1.000
+15 exclamations : 0.999932276 (toujours sous 1)
+
+======================================================================
+b008 - Un seuil à 0.5 tranche : c'est le signe de z
+======================================================================
+0.05 -> normal
+0.40 -> normal
+0.60 -> spam
+0.95 -> spam
+
+======================================================================
+b009 / b010 - Plusieurs mesures : une somme pondérée
+======================================================================
+ami   : 0.064
+promo : 0.858
+(poids choisis à la main : le modèle n'a encore rien appris)
+
+======================================================================
+b011 / b001 - La chaîne : mesures -> score -> probabilité -> décision
+======================================================================
+ami    p = 0.064 -> normal
+promo  p = 0.858 -> spam
+
+======================================================================
+b012 - L'erreur quadratique est plafonnée
+======================================================================
+vrai spam annoncé à 50% : erreur quadratique = 0.250
+vrai spam annoncé à 1% : erreur quadratique = 0.980
+-> l'assurance la plus fausse coûte au plus 1 : elle est trop peu punie.
+
+======================================================================
+b013 - Moins le logarithme punit l'assurance fausse
+======================================================================
+p=0.9  MSE=0.010  CE=0.105
+p=0.5  MSE=0.250  CE=0.693
+p=0.1  MSE=0.810  CE=2.303
+p=0.01  MSE=0.980  CE=4.605
+
+======================================================================
+b014 - Entropie croisée binaire sur quatre e-mails
+======================================================================
+y=1 p=0.8 perte=0.223
+y=0 p=0.3 perte=0.357
+y=1 p=0.6 perte=0.511
+y=0 p=0.1 perte=0.105
+moyenne = 0.299
+référence, modèle qui répond 50 % à tout : 0.693 (log 2)
+
+======================================================================
+b015 / b016 - Le gradient par rapport à z vaut p - y
+======================================================================
+pente mesurée : -0.3775
+p - y         : -0.3775
+Même règle que la régression linéaire : (prédiction - vérité) x entrée.
+
+======================================================================
+b017 - Premier entraînement : six e-mails, deux mesures
+======================================================================
+perte au départ : 0.693
+la perte a baissé : True
+bonnes réponses : 6/6
+(5, 1) spam
+(0, 1) normal
+poids appris : w1=4.11  w2=-0.39  b=-7.84  (perte finale 0.010)
+
+======================================================================
+b018 - La frontière de décision : là où z = 0 (liens x exclamations)
+======================================================================
+4 SSSSSSSS
+3 SSSSSSSS
+2 ..SSSSSS
+1 ....SSSS
+0 ......SS
+  01234567
+-> 3 liens suffisent, alors qu'il faut 6 exclamations sans aucun lien.
+
+======================================================================
+b019 - Monter le seuil à 0.8 fait glisser le cordeau, sans réentraîner
+======================================================================
+4 SSSSSSSS
+3 ..SSSSSS
+2 ....SSSS
+1 ......SS
+0 ........
+  01234567
+Frontière apprise au b017 : 4.11 x exclamations + -0.39 x gratuit + -7.84 = 0
+
+======================================================================
+b020 - Le seuil décide combien d'e-mails partent en indésirables
+======================================================================
+seuil 0.5 -> 4 mails en indésirables
+seuil 0.8 -> 2 mails en indésirables
+
+======================================================================
+b022 - La softmax : exponentielle, puis division par le total
+======================================================================
+perso  0.659
+promo  0.242
+spam   0.099
+total  1.000
+
+======================================================================
+b023 - Le piège : exp(1000) déborde
+======================================================================
+OverflowError : math range error
+
+======================================================================
+b024 - La parade : on retire le plus grand score
+======================================================================
+['0.665', '0.245', '0.090']
+['0.665', '0.245', '0.090']
+
+======================================================================
+b025 - La sigmoïde est une softmax à deux dossiers
+======================================================================
+sigmoïde       : 0.8176
+softmax [z, 0] : 0.8176
+
+======================================================================
+b026 / b027 - Entropie croisée multi-classe
+======================================================================
+modèle A : 0.357
+modèle B : 2.303
+
+======================================================================
+b028 - Le gradient reste p - y, en version liste (one-hot)
+======================================================================
+['0.659', '0.242', '-0.901']
+
+======================================================================
+b029 - Trieur à trois dossiers : perso, promo, spam
+======================================================================
+bien classés : 6 / 6
+(0.8, 0.1) -> promo   (perso=0.05 promo=0.95 spam=0.00)
+(0.05, 0.05) -> perso   (perso=0.99 promo=0.00 spam=0.01)
+(0.2, 0.8) -> spam   (perso=0.03 promo=0.01 spam=0.96)
+b030 - Six sans-faute ne prouvent rien : il faut mesurer les erreurs.
+
+======================================================================
+b031 / b032 - La matrice de confusion sur dix e-mails
+======================================================================
+VP = 3 | FN = 1
+FP = 1 | VN = 5
+exactitude : 80%
+
+======================================================================
+b033 / b034 - L'exactitude qui ment : 1 % de spams
+======================================================================
+Exactitude : 99%
+Spams attrapés : 0 sur 10
+
+======================================================================
+b036 - Précision et rappel
+======================================================================
+Précision : 0.80
+Rappel    : 0.60
+Modèle paresseux : rappel = 0 / (0 + 10) = 0.00, démasqué.
+
+======================================================================
+b038 - Le F1, moyenne harmonique
+======================================================================
+équilibré  moyenne=0.70  F1=0.69
+extrême    moyenne=0.51  F1=0.04
+
+======================================================================
+b039 - Le seuil fait pencher la balance
+======================================================================
+seuil 0.3 : précision 0.71, rappel 1.00
+seuil 0.5 : précision 0.75, rappel 0.60
+seuil 0.8 : précision 1.00, rappel 0.40
+
+======================================================================
+b041 / b042 - Spambase : 4601 e-mails, 57 mesures
+======================================================================
+forme du tableau : (4601, 57) | spams : 1813 (39.4%)
+premières mesures : make, address, all, 3d ...
+dernières mesures : $, #, maj_moyenne, maj_plus_longue, maj_total
+plus longue suite de majuscules : jusqu'à 881
+
+======================================================================
+b043 - Un e-mail sur cinq pour l'examen final
+======================================================================
+piège évité : les 20 % du bas du fichier contiennent 0 spam
+entraînement : 3680
+test : 921
+spams dans le test : 363
+part de spam : 0.394
+part globale : 0.394
+
+======================================================================
+b044 - Entraînement : 200 époques, mini-lots de 32, taux 0.1
+======================================================================
+époque   0 : perte d'entraînement 0.693
+époque  50 : perte d'entraînement 0.118
+époque 100 : perte d'entraînement 0.109
+époque 150 : perte d'entraînement 0.106
+époque 200 : perte d'entraînement 0.105
+
+======================================================================
+b045 - Le moment de vérité, seuil 0.5
+======================================================================
+--- vidéo (vrai Spambase)
+spams   : 345 attrapés / 18 ratés
+normaux : 22 bloqués / 536 livrés
+e-mails de test : 921
+exactitude : 95.7%
+précision  : 94.0%
+rappel     : 95.0%
+F1         : 94.5%
+--- mesuré ici (Spambase synthétique)
+spams   : 351 attrapés / 12 ratés
+normaux : 19 bloqués / 539 livrés
+e-mails de test : 921
+exactitude : 96.6%
+précision  : 94.9%
+rappel     : 96.7%
+F1         : 95.8%
+Plus de 95 % sur des e-mails jamais vus ? True
+
+======================================================================
+b046 - Comparaison avec le filtre paresseux
+======================================================================
+« jamais spam » : 60.6% d'exactitude, rappel 0 %
+notre filtre    : 96.6%
+
+======================================================================
+b047 - Lire un e-mail et rendre un verdict (poids arrondis)
+======================================================================
+promo_flash    0.88 SPAM
+reunion_lundi  0.05 ok
+gros_lot       0.95 SPAM
+
+======================================================================
+b048 - Le courrier de George : ce que le modèle a vraiment appris
+======================================================================
+tire vers « normal » : george (-3.23), hpl (-2.84), meeting (-2.71), 650 (-2.63), conference (-2.49)
+pousse vers « spam » : ! (+3.20), remove (+2.71), addresses (+2.51), maj_moyenne (+2.21), your (+2.08)
+-> « george » et « hp » trahissent l'origine des données.
+
+======================================================================
+b049 - Monter le seuil à 0.8 : moins de vrais e-mails perdus
+======================================================================
+[vidéo] seuil 0.5 : P 94.0%  R 95.0%  F1 94.5%  vrais e-mails bloqués 22
+[vidéo] seuil 0.8 : P 98.2%  R 88.2%  F1 92.9%  vrais e-mails bloqués 6
+[ici  ] seuil 0.5 : P 94.9%  R 96.7%  F1 95.8%  vrais e-mails bloqués 19
+[ici  ] seuil 0.8 : P 98.5%  R 92.0%  F1 95.2%  vrais e-mails bloqués 5
+
+======================================================================
+b050 - Le bon seuil dépend de qui lit le courrier
+======================================================================
+seuil 0.3 - anti-pièces jointes piégées (rappel) : P 92.2%  R 97.8%
+seuil 0.8 - boîte mail perso ou pro (précision) : P 98.5%  R 92.0%
+
+======================================================================
+b051 - Premier piège : la sigmoïde déborde à z = -1000
+======================================================================
+OverflowError : math range error
+
+======================================================================
+b052 - La parade : retourner la fraction quand z < 0
+======================================================================
+-1000 0.0
+-2 0.1192
+0 0.5
+2 0.8808
+1000 1.0
+
+======================================================================
+b053 / b054 - Deuxième piège : log(0), et la parade de l'écrêtage
+======================================================================
+plantage : log(0) n'existe pas
+16.12
+0.11
+
+======================================================================
+b055 - Limite : une frontière droite ne sépare pas un rond de son anneau
+======================================================================
+spams au centre, normaux en anneau : 69% d'exactitude avec une droite
+en ajoutant la mesure x1² + x2² : 100% (plier la frontière, le travail des réseaux de neurones)
+
+======================================================================
+b056 - Check-list du classifieur
+======================================================================
+1. Regarder la répartition des classes (1 % de spams ? l'exactitude ment).
+2. Décider quelle erreur coûte le plus cher : spam qui passe ou message perdu.
+3. En déduire la métrique : précision, rappel, ou F1 pour l'équilibre.
+4. Entraîner avec l'entropie croisée, sigmoïde stable et écrêtage.
+5. Régler le seuil sur des e-mails mis de côté, jamais sur le test final.
+
+======================================================================
+b057 / b058 - Défi : précision, rappel et F1 sur trois dossiers
+======================================================================
+matrice (lignes = vrai dossier, colonnes = prédit) :
+  perso  [50, 3, 2]
+  promo  [4, 30, 6]
+  spam   [1, 5, 40]
+total : 141 e-mails
+perso  précision 0.91 rappel 0.91 F1 0.91
+promo  précision 0.79 rappel 0.75 F1 0.77
+spam   précision 0.83 rappel 0.87 F1 0.85
+-> une promo sur quatre se perd, dont six vers le spam.
+
+Graphiques enregistrés :
+ - sorties/01_sigmoide.png
+ - sorties/02_frontiere.png
+ - sorties/03_detecteur_spam.png
+
+Rendez-vous dans l'épisode 4 : préparation des données avec pandas !
