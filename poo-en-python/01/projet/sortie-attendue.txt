@@ -1,0 +1,250 @@
+HexaPython - POO en Python - Épisode 1
+Tout est objet : ce que Python fait vraiment quand tu écris class
+
+======================================================================
+Chapitre 1 - L'épée fantôme et « tout est objet »
+======================================================================
+
+--- [b001] L'épée qui apparaît chez tout le monde ---
+Alice ['épée']
+Bob ['épée']
+Chloé ['épée']
+David ['épée']
+
+--- [b002] Remplacer la liste au lieu de la modifier ---
+['bouclier']
+[]
+
+La question pour tout l'épisode :  objet.attribut  -> où Python cherche-t-il ?
+
+--- [b005] Tout a un type, même les fonctions ---
+<class 'int'>
+<class 'str'>
+<class 'function'>
+<class 'builtin_function_or_method'>
+
+--- [b006] Coller un post-it sur une fonction ---
+saluer
+1
+{'compteur': 1}
+
+======================================================================
+Chapitre 2 - Classes, instances et espaces de noms
+======================================================================
+Image : chaque objet a son casier (__dict__), la classe a l'armoire commune.
+
+--- [b008] Une classe est un objet ---
+<class 'type'>
+Joueur
+True
+
+--- [b009] Le moule (classe) et le gâteau (instance) ---
+True
+False
+True
+
+--- [b010] Deux dictionnaires séparés ---
+{'nom': 'Alice'}
+['jeu', 'saluer']
+False
+
+======================================================================
+Chapitre 3 - Où Python cherche-t-il un attribut ?
+======================================================================
+Image : les clés du matin, d'abord les poches, puis le bol de l'entrée.
+
+--- [b012] La flèche __class__ ---
+Joueur
+True
+Donjon
+False
+
+--- [b013] La recherche d'un attribut, version simplifiée ---
+1. le __dict__ de l'instance (la poche)
+2. le __dict__ de la classe (le bol de l'entrée)
+3. les parents de la classe, jusqu'à object
+-> on s'arrête au premier étage qui contient le nom
+-> sinon : AttributeError
+
+--- [b014] Le dernier étage : object ---
+False
+False
+True
+(<class 'object'>,)
+
+--- [b015] Une recherche ratée ---
+Donjon
+AttributeError: 'Joueur' object has no attribute 'niveau'
+
+======================================================================
+Chapitre 4 - Attributs de classe vs attributs d'instance
+======================================================================
+
+--- [b016] Le tableau et le carnet ---
+50 100
+{'nom': 'Alice', 'pv': 50}
+{'nom': 'Bob'}
+50 120
+120
+
+--- [b018] Attribut de classe vs attribut d'instance ---
+            | de classe           | d'instance
+Où ?        | corps de la classe  | self.x dans __init__
+Combien ?   | un seul exemplaire  | un par objet
+Pour quoi ? | constante, réglage  | nom, pv, inventaire
+
+--- [b019] Masquer un attribut ---
+80 100
+{'pv': 80}
+100
+
+--- [b020] Retirer le masque avec del ---
+80
+100
+{}
+
+Lecture : remonte la chaîne. Écriture avec = : reste dans l'objet visé.
+
+--- [b021] Assigner ou muter ? ---
+tasse dans la poche de moi : True
+tasse chez le collègue    : False
+cafetière du collègue     : ['café', 'sucre']
+
+--- [b022] Le mystère de l'épée ---
+['épée']
+{}
+True
+Piège valable pour tout objet mutable : list, dict, set...
+
+--- [b024] Un chariot par personne ---
+['épée']
+[]
+{'nom': 'Alice', 'inventaire': ['épée']}
+
+======================================================================
+Chapitre 5 - Les compteurs partagés
+======================================================================
+
+--- [b026] Un compteur partagé bien écrit ---
+3
+
+--- [b027] Le raccourci qui casse tout en silence ---
+0
+1 1
+{'nom': 'Alice', 'nombre': 1}
+
+--- [b028] Le compteur réparé ---
+3
+3
+False
+
+--- [b028+] Variante avec type(self) ---
+2
+
+======================================================================
+Chapitre 6 - type(), isinstance() et héritage
+======================================================================
+
+--- [b029] type() contre isinstance() ---
+<class 'ch6_type_isinstance.Joueur'>
+True
+True
+True
+False
+True
+
+--- [b030] Le gardien du parc ---
+GoldenRetriever  trop zélé: False  bon gardien: True
+Caniche          trop zélé: False  bon gardien: True
+Chien            trop zélé: True   bon gardien: True
+
+--- [b031] La recherche monte jusqu'au parent ---
+Je suis Alice
+100
+False
+True
+True
+False
+
+Chemin complet : instance -> classe -> parent -> ... -> object
+(avec plusieurs parents, la règle s'appelle le MRO : épisode 6)
+
+--- [b033] Le type des classes ---
+<class 'type'>
+<class 'type'>
+<class 'type'>
+True
+True
+
+======================================================================
+Chapitre 7 - Le détective : instance ou classe ?
+======================================================================
+
+--- [b037] L'outil détective origine() ---
+instance
+classe
+classe
+plus haut
+
+--- [b038] Le détective et le masque ---
+classe Donjon
+instance Arène
+classe Donjon
+
+--- [b039] __dict__ contre dir() ---
+['nom']
+False True
+True
+True
+Image : l'inventaire de la chambre (__dict__) contre toute la maison (dir).
+
+--- [bonus] Le chemin complet, étage par étage ---
+nom       : instance                                   => instance
+jeu       : instance -> Joueur                         => Joueur
+pv        : instance -> Joueur -> Personnage           => Personnage
+__repr__  : instance -> Joueur -> Personnage -> object => object
+niveau    : instance -> Joueur -> Personnage -> object => AttributeError !
+
+======================================================================
+Chapitre 8 - Les défis
+======================================================================
+
+--- [b034/b035] Défi n°1 : l'équipe ---
+['Alice'] 0
+{'score': 10}
+['Alice']
+
+--- [b036] Défi n°1 corrigé ---
+[] 0
+['Alice'] 10
+['membres', 'score']
+
+--- [b041/b042] Défi n°2 : la partie ---
+1
+[10]
+instance
+classe
+
+--- [bonus] Défi n°2 corrigé ---
+1
+[]
+instance
+
+--- [b044] La poche grande ouverte ---
+-500
+{'nom': 'Alice', 'pv': -500}
+
+======================================================================
+Récapitulatif de l'épisode
+======================================================================
+1. Tout est objet : nombres, fonctions, classes et modules ont un type et des attributs.
+2. Chaque objet range ses propres noms dans son espace de noms : son __dict__.
+3. Une classe et ses instances sont deux objets distincts, reliés par __class__.
+4. Lecture d'un attribut : instance -> classe -> parents -> object (sinon AttributeError).
+5. Écriture avec = : toujours dans l'objet visé, sans jamais remonter.
+6. Muter (append...) agit sur l'objet trouvé, où qu'il soit rangé : attention au partage !
+7. type() donne la classe exacte, isinstance() accepte aussi les parents.
+8. Réflexe : l'état d'un objet se crée dans __init__ avec self ; le comportement reste dans la classe.
+
+Prochain épisode : Encapsulation à la Python, property, protégé et mangling.
+À très vite !
