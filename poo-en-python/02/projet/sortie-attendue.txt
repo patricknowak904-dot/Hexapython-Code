@@ -1,0 +1,226 @@
+########################################################################
+  HexaPython - POO en Python - Épisode 2
+  Encapsulation à la Python : @property, _protégé et __mangling
+########################################################################
+
+========================================================================
+  PARTIE 1 - Le problème : un registre ouvert à tous
+========================================================================
+
+[b001] Un solde négatif accepté sans broncher
+------------------------------------------------------------------------
+  | -150
+  -> sortie conforme à l'épisode
+
+[b004] La version protégée : même code appelant, refus
+------------------------------------------------------------------------
+  | ValueError : solde négatif interdit
+  | solde inchangé : 100
+  -> sortie conforme à l'épisode
+
+[b005] Écrire un attribut = remplacer une valeur de __dict__
+------------------------------------------------------------------------
+  | {'titulaire': 'Inès', 'solde': -9999}
+  -> sortie conforme à l'épisode
+
+[b007] Le distributeur : même geste, pièces triées
+------------------------------------------------------------------------
+  | 50 accepté, solde = 50
+  | -5 rejeté (solde négatif interdit), solde = 50
+  | 80 accepté, solde = 80
+  -> sortie conforme à l'épisode
+
+========================================================================
+  PARTIE 2 - @property, setter, deleter et invariants
+========================================================================
+
+[b008] @property seul : un attribut calculé en lecture seule
+------------------------------------------------------------------------
+  | 125.5
+  | <class 'property'>
+  | écriture refusée : AttributeError
+  | {'titulaire': 'Inès', '_centimes': 12550}
+  -> sortie conforme à l'épisode
+
+[b009] Le setter : valider avant de ranger
+------------------------------------------------------------------------
+  | 40
+  | refusé : -1
+  | refusé : -250
+  | 40
+  | {'titulaire': 'Inès', '_solde': 40}
+  -> sortie conforme à l'épisode
+
+[b010] Le piège : __init__ passe par la fenêtre
+------------------------------------------------------------------------
+  | -500
+  -> sortie conforme à l'épisode
+
+[b011] La réparation d'un caractère dans __init__
+------------------------------------------------------------------------
+  | ValueError : solde négatif interdit
+  -> sortie conforme à l'épisode
+
+[b013] deposer et retirer passent par la barrière
+------------------------------------------------------------------------
+  | 70
+  | Refusé : solde négatif interdit
+  | 70
+  | Dépôt refusé : solde négatif interdit
+  -> sortie conforme à l'épisode
+
+[b014] Une propriété calculée : retrait_possible
+------------------------------------------------------------------------
+  | 300
+  | 120
+  | lecture seule
+  -> sortie conforme à l'épisode
+
+[b015] Le deleter : clôturer un compte vide
+------------------------------------------------------------------------
+  | Refusé : compte non vide
+  | False
+  -> sortie conforme à l'épisode
+
+[b016] CompteV1 contre CompteV2 : même syntaxe appelante
+------------------------------------------------------------------------
+  | CompteV1 60
+  |   accepté : -440
+  | CompteV2 60
+  |   refusé, solde : 60
+  -> sortie conforme à l'épisode
+
+========================================================================
+  PARTIE 3 - Tiret bas simple, double tiret bas et mangling
+========================================================================
+
+[b017] Contourner la propriété par _solde
+------------------------------------------------------------------------
+  | -1000
+  | {'titulaire': 'Léa', '_solde': -1000}
+  -> sortie conforme à l'épisode
+
+[b018] Le tiret bas simple ne verrouille rien
+------------------------------------------------------------------------
+  | -500
+  -> sortie conforme à l'épisode
+
+[b020] L'import étoile laisse _secret à la maison
+------------------------------------------------------------------------
+  | 2
+  | False
+  | 42
+  -> sortie conforme à l'épisode
+
+[b021] Le name mangling : _CompteBancaire__solde
+------------------------------------------------------------------------
+  | Refusé : 'CompteBancaire' object has no attribute '__solde'
+  | {'_CompteBancaire__solde': 100}
+  -> sortie conforme à l'épisode
+
+[b023] Le soi-disant cadenas s'ouvre avec le nom long
+------------------------------------------------------------------------
+  | -500
+  -> sortie conforme à l'épisode
+
+[b025] Le bug de collision avec un tiret bas simple
+------------------------------------------------------------------------
+  | False
+  | {'_solde': 500, '_plafond': 3}
+  -> sortie conforme à l'épisode
+
+[b026] Le double tiret bas évite la collision
+------------------------------------------------------------------------
+  | 500
+  | 22950
+  | ['_CompteBancaire__plafond', '_Livret__plafond']
+  -> sortie conforme à l'épisode
+
+[b028] La règle de choix, dans l'ordre
+------------------------------------------------------------------------
+  | attribut     -> public, par défaut : on fait confiance aux utilisateurs
+  | _attribut    -> détail interne qui peut changer (convention)
+  | __attribut   -> classe pensée pour être héritée (anti-collision)
+  | @property    -> dès qu'une valeur doit obéir à une règle
+
+========================================================================
+  PARTIE 4 - Pièges et bonnes pratiques
+========================================================================
+
+[b029] Le setter qui s'appelle lui-même
+------------------------------------------------------------------------
+  | RecursionError
+  -> sortie conforme à l'épisode
+
+[b030] Propriété (on lit) ou méthode (on agit) ?
+------------------------------------------------------------------------
+  | solde : 1000
+  | intérêts : 30.0
+  | intérêts : 30.0
+  | Relevé : solde 1000 euros, 2 opérations
+  -> sortie conforme à l'épisode
+
+[b033] Le -= décomposé en lecture puis écriture
+------------------------------------------------------------------------
+  | écriture 100
+  | lecture
+  | écriture 70
+  | 70
+  -> sortie conforme à l'épisode
+
+[b034] Une propriété sans setter : lecture seule
+------------------------------------------------------------------------
+  | FR-001
+  | AttributeError
+  | FR-001
+  -> sortie conforme à l'épisode
+
+========================================================================
+  PARTIE 5 - Assemblage : la classe CompteBancaire finale
+========================================================================
+
+[b031] CompteBancaire + Livret : tous les outils réunis
+------------------------------------------------------------------------
+  | 200
+  | plafond de retrait dépassé
+  | solde négatif interdit
+  -> sortie conforme à l'épisode
+
+[b032] Le -= passe par la douane : rien n'a bougé
+------------------------------------------------------------------------
+  | refusé : solde négatif interdit
+  | solde après l'erreur : 200
+  | ['_CompteBancaire__plafond', '_Livret__plafond', '_solde']
+  | refusé : plafond du livret atteint
+  -> sortie conforme à l'épisode
+
+========================================================================
+  PARTIE 6 - Le défi : un Thermostat bien encapsulé
+========================================================================
+
+[b036] Le piège : rendre la liste interne
+------------------------------------------------------------------------
+  | [19, 40]
+  | consigne réelle : 19
+  -> sortie conforme à l'épisode
+
+[b037] La solution : historique renvoyé en tuple
+------------------------------------------------------------------------
+  | 45 hors de 5..30
+  | 21
+  | (19, 21)
+  -> sortie conforme à l'épisode
+
+[b037] Vérification des exigences du défi
+------------------------------------------------------------------------
+  | append impossible sur un tuple
+  | historique en lecture seule
+  | constructeur : 3 hors de 5..30
+  | (19,)
+  -> sortie conforme à l'épisode
+
+########################################################################
+  Bilan : 28/28 sorties conformes à l'épisode
+  Tout est conforme. À vous de jouer avec le Thermostat !
+  Prochain épisode : __new__, __init__ et constructeurs alternatifs.
+########################################################################
