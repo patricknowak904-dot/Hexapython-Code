@@ -1,0 +1,171 @@
+HexaPython - L'IA de A à Z - Épisode 5 : Overfitting & Underfitting
+
+================================================================
+b003 - L'élève qui apprend par cœur
+================================================================
+(version avec crochets : KeyError sur la clé 4 )
+Entraînement : 100 %
+Test : 50 %
+
+================================================================
+b007 - Trois modèles, du plus raide au plus souple
+================================================================
+degré 0 | train : 8.56 | test : 5.04
+degré 1 | train : 0.56 | test : 0.04
+degré 4 | train : 0.0 | test : 1.8
+
+================================================================
+b010 - Le journal d'entraînement (fichier CSV)
+================================================================
+ép 1 | train 0.90 | valid 0.95 | écart 0.05
+ép 2 | train 0.55 | valid 0.62 | écart 0.07
+ép 3 | train 0.35 | valid 0.45 | écart 0.10
+ép 4 | train 0.22 | valid 0.40 | écart 0.18
+ép 5 | train 0.14 | valid 0.42 | écart 0.28
+ép 6 | train 0.09 | valid 0.48 | écart 0.39
+ép 7 | train 0.05 | valid 0.57 | écart 0.52
+ép 8 | train 0.03 | valid 0.66 | écart 0.63
+Point le plus bas de la validation : époque 4
+
+================================================================
+b013 - Diagnostiquer les trois silhouettes
+================================================================
+rigide     -> sous-apprentissage
+par coeur  -> sur-apprentissage
+équilibré  -> bon ajustement
+
+================================================================
+b016 - Biais et variance : les flèches sur la cible
+================================================================
+rigide    biais -4.0  variance 0.02
+par cœur  biais +0.0  variance 6.50
+
+================================================================
+Bonus - Biais et variance mesurés sur 2000 échantillons
+================================================================
+Prédictions en x = 0.5 (vraie valeur 2.0), sur 2000 échantillons bruités :
+degré 0 | biais²  8.930 | variance  0.201 | erreur  9.131
+degré 1 | biais²  0.000 | variance  0.415 | erreur  0.415
+degré 4 | biais²  0.000 | variance  1.580 | erreur  1.580
+Degré 0 : biais énorme. Degré 4 : variance énorme. Degré 1 : le creux.
+
+================================================================
+b019 - Pénalité L2 : le sage contre le fou
+================================================================
+sage 0.025 0.15
+fou 0.0 24.2
+
+================================================================
+b021 - Lambda tire le poids vers zéro
+================================================================
+lambda=0 -> poids=2.0
+lambda=10 -> poids=1.5
+lambda=30 -> poids=1.0
+lambda=90 -> poids=0.5
+
+================================================================
+b023 - L1 fait le ménage, L2 rabote
+================================================================
+x L2 = 1.2 | L1 = 1.67
+x^3 L2 = 0.16 | L1 = 0.0
+x^4 L2 = -0.08 | L1 = 0.0
+
+================================================================
+b024 - Elastic net : les deux pénalités ensemble
+================================================================
+x    elastic net = 1.0
+x^3  elastic net = 0.0
+x^4  elastic net = 0.0
+Le tri de L1 et la douceur de L2 dans un seul modèle.
+
+================================================================
+b026 - Les plis de la validation croisée
+================================================================
+pli 1 : V....V....
+pli 2 : .V....V...
+pli 3 : ..V....V..
+pli 4 : ...V....V.
+pli 5 : ....V....V
+
+================================================================
+b028 - Choisir lambda par validation croisée
+================================================================
+lambda=0     erreur=2.37
+lambda=10    erreur=2.23
+lambda=100   erreur=2.16
+lambda=1000  erreur=2.43
+meilleur lambda : 100
+
+================================================================
+b032 - Early stopping avec patience
+================================================================
+époque  1 : 0.90 attente=0
+époque  2 : 0.62 attente=0
+époque  3 : 0.45 attente=0
+époque  4 : 0.38 attente=0
+époque  5 : 0.35 attente=0
+époque  6 : 0.34 attente=0
+époque  7 : 0.36 attente=1
+époque  8 : 0.39 attente=2
+époque  9 : 0.43 attente=3
+stop ! on garde l'époque 6
+
+================================================================
+b036 - L'ordonnance automatique
+================================================================
+A : sous-apprentissage -> modèle plus riche
+B : sur-apprentissage -> L2 ou early stop
+C : bon équilibre -> on teste une seule fois
+
+================================================================
+b038 - Le piège des unités (et la standardisation)
+================================================================
+en litres      : 4.00 cm
+en millilitres : 8.00 cm
+Après standardisation (même lambda = 14) :
+  litres      : 4.71 cm
+  millilitres : 4.71 cm
+La pénalité agit désormais pareil, quelle que soit l'unité.
+
+================================================================
+b040 - Correction du défi
+================================================================
+époque gardée : 3
+écart à la fin : 0.47
+écart gardé    : 0.15
+
+================================================================
+b042 - Faut-il plus de données ? Courbe selon la taille
+================================================================
+     n | toujours 1 train/test | par coeur train/test
+    10 |    70.0 % /  48.8 %   |  100.0 % /  56.0 %
+    40 |    52.5 % /  48.8 %   |   97.5 % /  63.5 %
+   160 |    54.4 % /  48.8 %   |   90.6 % /  78.3 %
+   640 |    49.8 % /  48.8 %   |   85.6 % /  86.5 %
+  2560 |    51.0 % /  48.8 %   |   84.5 % /  80.7 %
+Plus de données : remède contre la variance, inutile contre le biais.
+
+================================================================
+b044 - Retour au patient du début
+================================================================
+seuil appris : 4
+par coeur | train 100 % | test 50 %
+regle     | train 100 % | test 88 %
+
+================================================================
+b047 - Les trois patients côte à côte
+================================================================
+toujours 1 | train  62 % | test  50 %
+par coeur  | train 100 % | test  50 %
+seuil 4    | train 100 % | test  88 %
+
+================================================================
+Graphiques
+================================================================
+Graphique enregistré : sorties/1_ajustements.png
+Graphique enregistré : sorties/2_trois_silhouettes.png
+Graphique enregistré : sorties/3_validation_croisee.png
+Graphique enregistré : sorties/4_early_stopping.png
+
+À retenir : on regarde le niveau ET l'écart des deux courbes,
+un seul réglage à la fois, et le test reste sous clé jusqu'au bout.
