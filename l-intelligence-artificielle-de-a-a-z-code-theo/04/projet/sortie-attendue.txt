@@ -1,0 +1,349 @@
+HexaPython - Épisode 4 : Préparation des données (Data Preprocessing)
+Jeu synthétique façon Titanic : 891 passagers générés (graine 42).
+Les chiffres du vrai fichier, cités dans la vidéo, sont affichés en référence.
+
+========================================================================
+ÉTAPE 1 - Regarder avant de toucher (b003 à b008)
+========================================================================
+
+--- b003 · Les commandes réflexes de pandas ---
+pandas n'est pas installé : on enchaîne directement en Python pur.
+Réflexes à retenir : df.shape, df.head(), df.info(), df.isna().sum(), df.describe()
+
+--- b004 · Huit vrais passagers lus avec le module csv ---
+8 passagers
+age : 2 manquant(s)
+embarked : 1 manquant(s)
+Âge moyen impossible -> could not convert string to float: ''
+
+--- b005 · Les trous du fichier complet ---
+colonne     synthétique    part  vrai fichier
+age                 177   19.9%           177
+cabin               687   77.1%           687
+embarked              2    0.2%             2
+
+--- b006 · Du texte et des échelles très différentes ---
+age  : 0.42 → 73.0
+fare : 0.0 → 512.33
+sex  : 'female' / 'male'
+embarked : ['C', 'Q', 'S']
+
+--- b008 · Moyenne contre médiane sur les tarifs ---
+min    : 7.25
+max    : 512.33
+moyenne: 90
+médiane: 17
+Jeu synthétique : min 0.0, max 512.33, moyenne 26.71, médiane 11.08
+La moyenne est tirée vers le haut par quelques billets très chers.
+
+========================================================================
+ÉTAPE 2 - Les valeurs manquantes (b009 à b012)
+========================================================================
+Trois remèdes : supprimer les lignes, supprimer la colonne, ou imputer.
+
+--- b010 · Option 1 : jeter les lignes trouées (dropna) ---
+Au départ : 8
+Lignes complètes : 3
+Avec un âge : 7
+Jeu synthétique : 891 → 202 lignes complètes, 714 avec un âge
+Vrai fichier    : 891 → 183 lignes complètes, 714 avec un âge
+dropna() sur toutes les colonnes jette 77 % des passagers.
+
+--- b011 · Option 2 : sacrifier la colonne cabine, mais garder « cabine connue » ---
+Cabines vides : 687/891 (77 %)
+  classe 1 : cabine connue pour 94 % des passagers
+  classe 2 : cabine connue pour 0 % des passagers
+  classe 3 : cabine connue pour 0 % des passagers
+  cabine connue   : 67 % de survie (204 passagers)
+  cabine inconnue : 30 % de survie (687 passagers)
+
+--- b012 · Option 3 : imputer par la médiane, plus une colonne indicatrice ---
+Moyenne : 30.3
+Médiane : 35
+[22, 38, 26, 35, 35, 35, 54, 2]
+[0, 0, 0, 0, 0, 1, 0, 0]
+Jeu synthétique : moyenne 29.1 ans, médiane 29.0 ans (vrai fichier : médiane 28 ans)
+Après imputation : 0 trou, 177 âges inventés et signalés
+  classe 1 : âge manquant pour 0 % des passagers
+  classe 2 : âge manquant pour 5 % des passagers
+  classe 3 : âge manquant pour 34 % des passagers
+Attention : cette médiane vient des 891 passagers... on y revient avec la fuite de données.
+
+========================================================================
+ÉTAPE 3 - Les valeurs aberrantes (b013 à b016)
+========================================================================
+
+--- b013 · Le milliardaire dans le bus ---
+20 passagers      : moyenne 2,000 €, médiane 2,000 €
++ 1 milliardaire  : moyenne 47,620,952 €, médiane 2,000 €
+
+--- b014 · La règle des quartiles ---
+Q1 : 8.0 | Q3 : 53.0
+Seuil haut : 120.5
+Aberrants : [512]
+
+--- b015 · Écrêter ou tasser, plutôt que supprimer ---
+Écrêtés : [7, 71, 8, 53, 8, 8, 52, 21, 11, 30, 120.5]
+Log : [2.1, 4.3, 2.2, 4.0, 2.2, 2.2, 4.0, 3.1, 2.5, 3.4, 6.2]
+Avant : [22, 250, -3, 40, None]
+Après : [22, None, None, 40, None] (les fautes deviennent des trous)
+
+--- Sur le jeu synthétique ---
+Tarif médian : 11.08 | moyen : 26.71 | max : 512.33
+(vrai fichier : 14.45 | 32.2 | 512.33)
+Seuil haut (Q3 + 1,5 × écart) : 49.10 → 137 billets signalés
+Les plus chers : [512.33, 270.36, 218.13, 210.13, 179.14]
+Billets à zéro : 15 (vrai fichier : 15)
+math.log(0) -> math domain error | math.log1p(0) = 0.0
+
+--- b016 · Point d’étape ---
+Âge : trous bouchés par la médiane. Cabine : oui ou non. Tarifs extrêmes : apprivoisés.
+Mais la médiane et les seuils ont été calculés sur TOUS les passagers : gardez ce détail en tête.
+
+========================================================================
+ÉTAPE 4 - Encoder les catégories (b017 à b021)
+========================================================================
+
+--- b017 · Trois ports, trois interrupteurs ---
+ports = ['C', 'Q', 'S']  (Cherbourg, Queenstown, Southampton)
+
+--- b018 · Le mensonge de la numérotation ---
+[2, 0, 1, 2, 0]
+1.0
+Moyenne = 1.0 = Queenstown... alors que personne n’y a embarqué !
+
+--- b019 · L’encodage one-hot ---
+['C', 'Q', 'S']
+S [0, 0, 1]
+C [1, 0, 0]
+Q [0, 1, 0]
+S [0, 0, 1]
+
+--- b020 · get_dummies et drop_first ---
+pandas absent : voici la même chose en Python pur.
+Colonnes : ['Sex', 'Embarked_Q', 'Embarked_S']
+[0, 0, 0] ← male C
+[0, 0, 1] ← male S
+[0, 0, 1] ← male S
+
+--- b021 · Trop de catégories : billets et noms ---
+Billets distincts : 681 pour 891 passagers → 681 colonnes en one-hot !
+Titre extrait de 'Braund, Mr. Owen Harris' : Mr
+  Mr     :  530 passagers,  17.7 % de survie
+  Mrs    :  157 passagers,  77.7 % de survie
+  Miss   :  147 passagers,  74.8 % de survie
+  Master :   44 passagers,  31.8 % de survie
+  Rare   :   13 passagers,  15.4 % de survie
+
+========================================================================
+ÉTAPE 5 - Mettre à l’échelle (b022 à b027)
+========================================================================
+
+--- b022 · L’orchestre et la trompette ---
+Le tarif (jusqu’à 512) couvre l’âge (jusqu’à 80) : il faut ramener tout le monde au même volume.
+
+--- b023 · Normalisation min-max des âges ---
+[0.38, 0.69, 0.46, 0.63, 1.0, 0.0, 0.48, 0.23]
+
+--- b024 · Min-max et billet de luxe ---
+[0.0, 0.13, 0.0, 0.09, 0.0, 1.0]
+Mêmes tarifs en score z : [-0.57, -0.21, -0.56, -0.31, -0.56, 2.21]
+
+--- b025 · Standardisation (score z) ---
+27.25 14.72
+[-0.36, 0.73, -0.08, 0.53, 1.82, -1.72, -0.02, -0.9]
+
+--- b026 · La règle pratique ---
+- Min-max : quand les bornes ont un sens naturel (pixels de 0 à 255).
+- Score z : choix par défaut pour la descente de gradient.
+- Les colonnes 0/1 du one-hot restent telles quelles.
+
+--- b027 · Au passage : LayerNorm ---
+[2.0, 4.0, 6.0] → [-1.22, 0.0, 1.22]
+[100.0, 300.0, 500.0] → [-1.22, 0.0, 1.22]
+LayerNorm : chaque exemple seul, recalculé à chaque passage.
+Standardisation : colonne par colonne, une seule fois, avec des réglages figés.
+
+========================================================================
+ÉTAPE 6 - La fuite de données (b028 à b032, b038, b039)
+========================================================================
+
+--- b028-b029 · Le sujet oublié sur la photocopieuse ---
+# test vu trop tôt = score gonflé
+
+--- b030 · Standardiser avant de découper = fuite ---
+test : [8, 512]
+moyenne sur tout  : 77
+moyenne sur train : 16
+
+--- Sur le jeu synthétique : réglages calculés sur tout ou sur train ---
+réglage                 sur tout (fuite)  sur train (propre)
+médiane de l'âge                   29.00               29.00
+moyenne du tarif                   26.71               27.35
+écart-type du tarif                43.69               47.36
+
+--- b031-b032 · La version propre : découper, puis préparer ---
+réglages : 27 28 12.39
+test préparé : [-0.08, -1.13, 2.42]
+
+--- b038 · fit apprend les réglages, transform les applique ---
+Réglages : {'med': 30.0, 'moy': 30.0, 'ecart': 10.0}
+Train : [-1.5, -0.5, 0.0, 0.5, 1.5]
+Test : [0.0, 2.0]
+
+--- b039 · Le barème de la professeure ---
+Un nouveau passager arrive seul, âge 41 : [1.1]
+
+========================================================================
+ÉTAPE 7 - Découper en train / validation / test (b033 à b036, b048)
+========================================================================
+
+--- b033 · Répétitions, générale, première ---
+Entraînement = répétitions, validation = générale, test = soir de la première.
+
+--- b034 · Mélange reproductible puis découpe 70 / 15 / 15 ---
+train : 623
+val   : 133
+test  : 135
+passagers en double : 0
+
+--- b036 · Découpage stratifié (calcul des effectifs) ---
+train : 623 passagers, 38.4 % de survivants
+val   : 133 passagers, 38.3 % de survivants
+test  : 135 passagers, 38.5 % de survivants
+
+--- Découpage stratifié réel du jeu synthétique (graine fixe) ---
+train : 623 passagers, 38.4 % de survivants
+val   : 133 passagers, 38.3 % de survivants
+test  : 135 passagers, 38.5 % de survivants
+
+--- b048 · Contrôle d’étanchéité ---
+train-valid : [13]
+train-test : [21]
+valid-test : []
+Sur notre vrai découpage :
+train-valid : []
+train-test : []
+valid-test : []
+
+========================================================================
+ÉTAPE 8 - Le barème complet (b037, b043, b044, b047)
+========================================================================
+
+--- b037 · L’ordre qui compte ---
+Découper (stratifié) → apprendre le barème sur train → appliquer tel quel à val et test.
+
+--- b043 · Le bug du one-hot encodé séparément ---
+Train seul : ['C', 'Q', 'S']
+Test seul : ['C', 'S']
+S -> [0, 0, 1]
+C -> [1, 0, 0]
+None -> [0, 0, 0]
+
+--- b044 · Tout ce qui s’écrit dans le barème (appris sur train) ---
+médiane de l’âge      : 29.0
+seuils des quartiles  : tarif dans [-18.19 ; 50.61]
+catégories one-hot    : ports ['C', 'Q', 'S'], titres ['Master', 'Miss', 'Mr', 'Mrs', 'Rare']
+âge   moyenne / écart : 29.16 / 11.82
+tarif moyenne / écart : 18.82 / 16.35 (après écrêtage)
+appris sur            : 623 passagers d’entraînement
+Colonnes produites : ['pclass', 'age', 'age_manquant', 'fare', 'cabine_connue', 'femme', 'port_C', 'port_Q', 'port_S', 'titre_Master', 'titre_Miss', 'titre_Mr', 'titre_Mrs', 'titre_Rare']
+Exemple : {'pclass': 1, 'sex': 'female', 'age': 48.0, 'fare': 31.87, 'cabin': None, 'embarked': 'S'}
+  → [1.0, 1.59, 0.0, 0.8, 0.0, 1.0, 0, 0, 1, 0, 1, 0, 0, 0]
+
+--- b047 · Le squelette complet en Python pur ---
+barème : 30.5 29.75 13.82
+ports : ['C', 'Q', 'S']
+[0.05, 0, 1, 0]
+[0.02, 0, 0, 1]
+
+========================================================================
+ÉTAPE 9 - Mesurer l’impact : avant / après, même modèle (b040 à b046)
+========================================================================
+
+--- b040 · Les pentes du gradient, avant et après standardisation ---
+Brut : -15.0 -0.25 rapport 60.0
+Standard : -0.5 -0.5 rapport 1.0
+
+--- b041 · Avant / après sur la validation ---
+Modèle : régression logistique, pas = 0.1, 300 passes (toujours les mêmes)
+préparation                        validation   vidéo (vrai Titanic)
+données brutes (pclass, fare)           56.4%                    62%
++ trous bouchés, cabine oui/non         60.2%                    66%
++ sexe, port et titre encodés           74.4%                    78%
++ écrêtage et standardisation           72.2%                    81%
+Écart total sur le jeu synthétique : +15.8 points, sans toucher au modèle.
+(Données synthétiques : vos chiffres diffèrent de la vidéo. Ce qui compte, c’est la démarche.)
+
+--- Courbe de perte : données brutes contre données standardisées ---
+brut     : 0.693 4.848 2.706 5.535 2.403 2.919 2.402
+standard : 0.693 0.487 0.450 0.436 0.430 0.427 0.425
+
+--- Les poids les plus forts du modèle préparé ---
+  femme         +1.23
+  titre_Mr      -0.88
+  titre_Mrs     +0.68
+  titre_Miss    +0.55
+  pclass        -0.46
+
+--- b042 · Le météorologue paresseux ---
+Toujours répondre « n'a pas survécu » : 61.7 % sur la validation.
+Un score ne veut rien dire tant qu’on ne l’a pas comparé à cette réponse paresseuse.
+
+--- b045 · Combien de coups d’œil à la validation ? ---
+Validation consultée 4 fois (une par étape) : sans danger.
+Le test, lui, est resté sous scellés.
+
+--- b046 · Entraînement contre validation ---
+train      : 81 %
+validation : 72 %
+
+--- L’enveloppe scellée : on ouvre le test, une seule fois ---
+test : 83.7 % (le seul juge jamais consulté pendant nos choix)
+
+========================================================================
+ÉTAPE 10 - Check-list et défi (b049 à b052)
+========================================================================
+
+--- b049-b050 · La check-list du pilote ---
+[x] Découpage fait en premier (barème appris sur 623 passagers, pas 891)
+[x] Barème appris sur l'entraînement seul
+[x] Zéro trou après l'imputation
+[x] Aberrantes regardées une par une (94 tarifs distincts au-dessus du seuil)
+[x] Même rangée d'interrupteurs pour les trois groupes
+[x] Contrôle d'étanchéité : trois listes vides
+Tarifs suspects à inspecter : [512.33, 270.36, 210.13, 178.17, 172.18, 168.12] ...
+Prêt pour l’entraînement : oui
+
+--- b051 · Votre défi (mettez en pause !) ---
+train_fare = [7.25, None, 8.05, 53.1, 13.0, None, 26.0]
+test_fare = [None, 71.3, 7.9]
+# 1. Médiane, min, max : sur train_fare seulement
+# 2. Fonction scale(f) : boucher le trou, puis min-max
+# 3. Afficher scale(f) pour chaque tarif de test
+
+--- b052 · Une solution possible ---
+médiane : 13.0 min : 7.25 max : 53.1
+[0.125, 1.397, 0.014]
+1.397 > 1 : un passager du test a le droit de sortir des bornes.
+Ne recalculez surtout pas min et max sur le test : ce serait une fuite.
+
+========================================================================
+RÉCAPITULATIF (b053)
+========================================================================
+- Trous : supprimer les lignes s'il y en a très peu, abandonner une colonne presque vide, sinon imputer par la médiane.
+- Aberrantes : les repérer avec les quartiles, puis vérifier s'il s'agit d'une erreur ou d'un vrai cas rare avant d'y toucher.
+- Catégories : les encoder en one-hot pour ne jamais inventer un ordre qui n'existe pas.
+- Échelles : min-max quand les bornes sont nettes, standardisation dès que des extrêmes traînent.
+- Découpage : en trois (entraînement, validation, test), et toujours en premier.
+- Barème : tout ce qui se calcule s'apprend sur l'entraînement seul, puis s'applique partout sans être recalculé.
+
+========================================================================
+BANDE-ANNONCE (b054) - le modèle trop parfait
+========================================================================
+Modèle par cœur : 100 % sur l'entraînement, 61.7 % sur la validation.
+Cent pour cent à l'entraînement, puis la chute sur la validation : rendez-vous à l'épisode 5,
+Overfitting et Underfitting.
+
+--- Fin de l’épisode 4 ---
+Le code du pipeline, le défi du tarif et sa solution sont dans ce dépôt.
