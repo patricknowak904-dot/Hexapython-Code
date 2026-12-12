@@ -1,0 +1,5 @@
+[
+  {"type": "cercle", "rayon": 2},
+  {"type": "carre", "cote": 3},
+  {"type": "cercle", "rayon": 0.5}
+]

@@ -1,0 +1,209 @@
+HexaPython - POO en Python - Épisode 3
+__new__, __init__ et constructeurs alternatifs : la naissance d'un objet
+
+##################################################################
+#  Partie 1 - La naissance d'un objet
+##################################################################
+
+--- [b001] Le __init__ « couteau suisse » ------------------------
+15
+3
+
+--- [b002] Le couteau suisse craque : une branche a oublié la règle
+Par la porte du texte :
+  !! ValueError : mois invalide : 13
+Par la porte du dictionnaire : mois = 13 -> accepté, c'est le bug !
+
+--- [b003] Un seul gardien, plusieurs portes (@classmethod) ------
+15
+7
+
+--- [b005] Date(2024, 3, 15) : __new__, puis __init__ ------------
+Après __new__  : {}
+Après __init__ : {'annee': 2024, 'mois': 3, 'jour': 15}
+Date(2024, 3, 15) : {'annee': 2024, 'mois': 3, 'jour': 15}
+
+--- [b006] Le Vase : fabrication puis décoration -----------------
+__new__ : on fabrique l'objet
+__init__ : on le décore en bleu
+bleu
+
+--- [b007] __new__ a le dernier mot ------------------------------
+42 <class 'int'>
+
+--- [b008] Prix(float) : l'arrondi dans __init__ ne sert à rien --
+3.14159
+
+--- [b009] Prix(float) corrigé : l'arrondi dans __new__ ----------
+3.14 Prix
+__new__  : reçoit cls, fabrique et RENVOIE l'objet.
+__init__ : reçoit self déjà né, ne renvoie rien, le remplit.
+
+##################################################################
+#  Partie 2 - Trois sortes de méthodes
+##################################################################
+
+--- [b010] Une première méthode de classe : from_iso -------------
+2024 3 15
+Date
+
+--- [b012] cls contre Date écrit en dur --------------------------
+DateFR 15/03/2024
+Date
+False
+
+--- [b013] Une méthode de classe appelée depuis une instance -----
+Date
+Date
+
+--- [b014] @staticmethod : est_bissextile ------------------------
+True
+False
+True
+
+--- [b015] Le piège : un constructeur alternatif en staticmethod -
+Point
+PointEspace
+3
+
+--- [b016] Quelle sorte de méthode choisir ? ---------------------
+Ce dont elle a besoin      | Sorte de méthode           | Au garage
+l'état d'un objet précis   | méthode d'instance (self)  | le mécanicien
+la classe, pour fabriquer  | @classmethod (cls)         | le chef d'atelier
+ni l'un ni l'autre         | @staticmethod / fonction   | la calculette
+
+##################################################################
+#  Partie 3 - Constructeurs alternatifs
+##################################################################
+
+--- [b018] Une seule règle de validation pour toutes les portes --
+3
+  !! ValueError : mois invalide : 13
+
+--- [b020] La Date complète : cinq naissances, une seule porte ---
+{'2024-07-14'}
+29/02/2024 : 2024-02-29
+  !! ValueError : jour invalide : 29
+
+--- [b021] Le treizième mois refusé par toutes les portes --------
+refusé : mois invalide : 13
+refusé : mois invalide : 13
+refusé : mois invalide : 13
+
+--- [b023] Un constructeur alternatif passé directement à map ----
+[(0, 0), (3, 4), (-1, 2)]
+Point
+
+--- [b025] Config.from_file : une chaîne de traducteurs ----------
+localhost 8080
+type du port : int
+  !! ValueError : port hors limites : 70000
+
+--- [b027] Fabrique + constructeurs alternatifs ------------------
+Carre 3
+ - Cercle {'rayon': 2}
+ - Carre {'cote': 3}
+ - Cercle {'rayon': 0.5}
+
+##################################################################
+#  Partie 4 - Les objets immuables
+##################################################################
+
+--- [b028] Validée à la naissance... puis modifiée sans contrôle -
+13
+
+--- [b030] Immuabilité par __setattr__ : le cadenas et sa clé ----
+14
+  !! AttributeError : Date est immuable : jour
+Après contournement depuis l'extérieur : 45
+
+--- [b031] Date hérite de tuple, validation dans __new__ ---------
+2024 3 14
+True
+  !! ValueError : jour invalide : 45
+
+--- [b032] Essayons de tricher -----------------------------------
+(2024, 3, 14)
+  !! TypeError : 'DateTuple' object does not support item assignment
+  !! AttributeError : property 'jour' of 'DateTuple' object has no setter
+
+--- [b033] Constructeur alternatif + avec_jour sur une date immuable
+(2024, 3, 14) (2024, 3, 20)
+False
+  !! ValueError : mois invalide : 13
+
+--- [b035] __slots__ = () ferme la fuite -------------------------
+anniversaire
+True
+False
+  !! AttributeError : 'DateEtanche' object has no attribute 'note'
+
+--- [b036] Alice, Bob et la réunion partagée ---------------------
+(2024, 3, 14)
+(2024, 3, 16)
+bureau fermé
+
+--- [b037] Celsius(float) et from_fahrenheit ---------------------
+100.0 Celsius
+101.0 float
+  !! ValueError : sous le zéro absolu
+
+--- [b038] __setattr__ bloquant contre type figé + __new__ -------
+__setattr__ : simple, mais contournable et verbeux.
+tuple/float + __new__ : garanti par le type, validé avant la naissance.
+(prix à payer : l'objet se découpe et se parcourt comme un tuple)
+
+--- [b039] La recette d'une classe immuable ----------------------
+1. hériter du type natif qui porte les valeurs (tuple, float, int, str)
+2. ajouter __slots__ = () pour supprimer le __dict__
+3. tout valider dans __new__, puis return super().__new__(...)
+4. constructeurs alternatifs via cls, modifications via type(self)
+
+##################################################################
+#  Partie 5 - Exercice et pièges de __new__
+##################################################################
+
+--- [b040] Exercice : une Couleur immuable -----------------------
+Couleur hérite de tuple, valide (0..255) dans __new__ seulement,
+et offre from_hex('#ff8000') et from_floats(1.0, 0.5, 0.0).
+Contrainte : les constructeurs alternatifs ne vérifient rien eux-mêmes.
+Essayez d'abord dans votre propre fichier ! La correction est dans couleur.py.
+
+--- [b041] Correction de l'exercice Couleur ----------------------
+(255, 128, 0) True True
+255 1
+composante hors bornes : 306
+Aller-retour hexadécimal : #ff8000
+
+--- [b042] Badge(str) : l'oubli du return ------------------------
+None
+<class 'NoneType'>
+Version corrigée :
+__init__ appelé
+'VIP' BadgeCorrige
+
+--- [b044] Recette : l'étagère vissée et le tableau effaçable ----
+('Crêpe', ['farine', 'lait', 'sucre'])
+unhashable type: 'list'
+True True
+  !! AttributeError : 'tuple' object has no attribute 'append'
+
+--- [b045] Quand écrire un __new__ ? -----------------------------
+- quand on hérite d'un type immuable (tuple, float, str, int) ;
+- quand on veut contrôler l'objet renvoyé lui-même.
+Pour tout le reste : __init__ + constructeurs alternatifs en @classmethod.
+
+##################################################################
+#  Récapitulatif [b046]
+##################################################################
+Un objet naît en deux temps : __new__ fabrique, puis __init__ remplit
+  (seulement si __new__ a renvoyé une instance de la classe).
+Méthode d'instance -> self ; méthode de classe -> cls (pour fabriquer) ;
+  méthode statique -> une simple fonction rangée dans la classe.
+Constructeurs alternatifs (from_iso, from_tuple, from_file, from_hex...) :
+  ils traduisent un format puis délèguent à cls -> une seule validation.
+Immuabilité : hériter d'un type figé, tout valider et construire dans
+  __new__, ajouter __slots__ = (), figer aussi ce qu'on reçoit de mutable.
+
+Prochain épisode : les méthodes spéciales, pour rendre vos objets
+aussi naturels que des int (comparaison, affichage, hachage).
