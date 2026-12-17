@@ -1,0 +1,252 @@
+HexaPython - Saison : L'Intelligence Artificielle de A à Z
+Épisode 6 : Le Neurone Artificiel (Perceptron)
+
+==================================================================
+Chapitre 1 - Le neurone, pièce par pièce
+==================================================================
+
+--- b001 - Un neurone réglé à la main se comporte comme un ET ---
+0 0 -> 0
+0 1 -> 0
+1 0 -> 0
+1 1 -> 1
+
+--- b003 - Le perceptron complet apprend seul la porte ET ---
+poids: [2, 1] biais: -2
+[0, 0, 0, 1]
+
+--- b007 - La somme pondérée : aller courir ou pas ? ---
+somme pondérée : 1.0
+
+--- b008 - Le biais : la hauteur de la barre à franchir ---
+motivé  : 1
+flemmard: 0
+
+--- b009 - Sans biais, la droite est clouée à l'origine ---
+Frontière de décision : w1*x1 + w2*x2 + b = 0
+Sans biais, le point (0, 0) donne toujours une somme nulle :
+  w=(1, 1) -> somme en (0, 0) = 0
+  w=(2, -1) -> somme en (0, 0) = 0
+  w=(-3, 5) -> somme en (0, 0) = 0
+La droite pivote autour de l'origine sans jamais se déplacer.
+Les poids font tourner la droite, le biais la fait glisser.
+
+--- b010 - La fonction seuil ---
+-2.5 -> 0
+-0.1 -> 0
+0 -> 1
+0.1 -> 1
+3 -> 1
+
+--- b012 - ReLU et sa pente ---
+-3 -> 0 | pente 0
+-0.5 -> 0 | pente 0
+0 -> 0 | pente 0
+0.5 -> 0.5 | pente 1
+2 -> 2 | pente 1
+10 -> 10 | pente 1
+
+--- b013 - Seuil, sigmoïde et ReLU côte à côte ---
+    z | seuil  pente | sigmoïde |  relu  pente
+   -2 |     0      0 |    0.119 |     0      0
+ -0.5 |     0      0 |    0.378 |     0      0
+  0.5 |     1      0 |    0.622 |   0.5      1
+    2 |     1      0 |    0.881 |     2      1
+Le seuil n'offre aucune pente : Rosenblatt utilisait une autre
+règle, qui regarde seulement si la réponse est juste ou fausse.
+
+==================================================================
+Chapitre 2 - La règle de Rosenblatt
+==================================================================
+
+--- b015 - Une seule correction, pas à pas ---
+avant : 1 erreur : -1
+poids : [0, -1] biais : -1
+après : 0
+
+--- b016 - Le perceptron apprend le ET, époque par époque ---
+époque 1 fautes : 2 w = [1, 1] b = 0
+époque 2 fautes : 3 w = [2, 1] b = -1
+époque 3 fautes : 3 w = [2, 1] b = -2
+époque 4 fautes : 2 w = [2, 2] b = -2
+époque 5 fautes : 1 w = [2, 1] b = -3
+époque 6 fautes : 0 w = [2, 1] b = -3
+
+--- b018 - Le perceptron apprend le OU ---
+époques : 4
+poids : [1, 1] biais : 0
+(0, 0) -> 0
+(0, 1) -> 1
+(1, 0) -> 1
+(1, 1) -> 1
+
+--- b019 - ET, OU, NON-ET réglés à la main ---
+ET     [0, 0, 0, 1]
+OU     [0, 1, 1, 1]
+NON-ET [1, 1, 1, 0]
+
+--- b020 - La porte de grange et son ressort ---
+ressort raide (ET)   -> porte ouverte : [0, 0, 0, 1]
+ressort souple (OU)  -> porte ouverte : [0, 1, 1, 1]
+
+--- b022 - Perceptron contre régression logistique ---
+-0.3 | perceptron : 1 | logistique : 0.574
+0.3 | perceptron : 0 | logistique : 0.426
+3.0 | perceptron : 0 | logistique : 0.047
+Dans les deux cas : poids += pas * correction * entrée.
+
+--- b023 - Une seule famille, plusieurs activations ---
+entrées x poids + biais -> seuil    = perceptron
+entrées x poids + biais -> sigmoïde = régression logistique
+entrées x poids + biais -> ReLU     = neurone ReLU
+Limite commune : la frontière reste une droite.
+
+==================================================================
+Chapitre 3 - Séparabilité linéaire et problème du XOR
+==================================================================
+
+--- b025 - Combien de droites séparent le ET et le OU ? ---
+ET : 20 droites sur 729
+OU : 30 droites sur 729
+
+--- b025 (suite) - Et pour le XOR ? Voici la réponse ---
+XOR : 0 droites sur 729
+
+--- b027 - La table du XOR (la cage d'escalier) ---
+0 0 -> 0
+0 1 -> 1
+1 0 -> 1
+1 1 -> 0
+
+--- b028 - Le perceptron face au XOR ---
+époque 1 erreurs : 2
+époque 2 erreurs : 3
+époque 3 erreurs : 4
+époque 4 erreurs : 4
+époque 5 erreurs : 4
+époque 6 erreurs : 4
+poids [-1, 0] biais 1
+[1, 1, 0, 0]
+
+--- b029 - La preuve en quatre lignes d'algèbre ---
+Exigences pour imiter le XOR (sortie 1 si somme > 0) :
+  (0,0) -> 0 :  b <= 0
+  (0,1) -> 1 :  w2 + b > 0
+  (1,0) -> 1 :  w1 + b > 0
+  (1,1) -> 0 :  w1 + w2 + b <= 0
+Additionnons les deux du milieu : (w1 + b) + (w2 + b) > 0
+Or (w1 + b) + (w2 + b) = (w1 + w2 + b) + b, somme de deux termes <= 0
+=> contradiction : aucun réglage (w1, w2, b) ne convient.
+Vérification sur 4913 réglages : 0 solution(s).
+
+--- b033 - Une régression logistique sur le XOR ---
+(0, 0) attendu 0 proba 0.5
+(0, 1) attendu 1 proba 0.5
+(1, 0) attendu 1 proba 0.5
+(1, 1) attendu 0 proba 0.5
+
+--- b034 - Une troisième entrée : le produit x1*x2 ---
+erreurs par époque : [2, 3, 4, 3, 1, 2, 1, 0]
+poids [1, 1, -3] biais 0
+[0, 1, 1, 0]
+
+--- b036 - Combien de combinaisons faudrait-il préparer ? ---
+2 entrées : 1 paires, 0 triplets
+10 entrées : 45 paires, 120 triplets
+100 entrées : 4950 paires, 161700 triplets
+784 entrées : 306936 paires, 80007984 triplets
+
+--- b037 - Le perceptron tourne en rond sur le XOR ---
+époque 1 : (-1, 0, 0)
+époque 2 : (-1, 0, 1)
+époque 3 : (-1, 0, 1)
+déjà vu à l'époque 2
+
+==================================================================
+Chapitre 4 - Les pièges du premier neurone
+==================================================================
+
+--- b039 - Le bug silencieux : oublier le biais ---
+sans biais : [0, 0, 0, 0]
+avec biais : [1, 1, 1, 0]
+
+--- b040 - Le taux d'apprentissage ne change rien ici ---
+taux 1 -> (2, 1, -2)
+taux 0.25 -> (0.5, 0.25, -0.5)
+taux 10 -> (20, 10, -20)
+
+--- b041 - La pente de trois activations ---
+z marche sigmoide relu
+-2 0.0 0.105 0.0
+-0.5 0.0 0.235 0.0
+0.5 0.0 0.235 1.0
+2 0.0 0.105 1.0
+
+--- b042 - Le neurone ReLU mort ---
+neurone vivant : erreur 1.456 -> 0.015 | poids [0.09, 1.24] biais 0.60 | sorties [1.88, 0.94, 1.66]
+neurone mort   : erreur 2.417 -> 2.417 | poids [0.30, 0.20] biais -5.00 | sorties [0, 0, 0]
+Le neurone mort sort 0 partout : pente nulle, plus aucune correction.
+
+--- b043 - Quatre réflexes de débogage ---
+1. Le biais est-il présent et mis à jour à chaque correction ?
+2. Une droite peut-elle séparer les deux catégories ?
+   (poids qui repassent par les mêmes valeurs = probablement non)
+3. Le taux : inutile sur une marche partant de zéro,
+   indispensable avec une sigmoïde ou une ReLU.
+4. Avec ReLU : combien de neurones sortent 0 sur tous les exemples ?
+
+==================================================================
+Chapitre 5 - Banc d'essai, défi et bilan
+==================================================================
+
+--- b044 - Banc d'essai des quatre portes ---
+ET      appris  w=(2, 1) b=-2
+OU      appris  w=(1, 1) b=0
+NON-ET  appris  w=(-2, -1) b=3
+XOR     échec   w=(-1, 0) b=1
+
+--- b045 - Le XOR construit avec des briques NON-ET ---
+Brique NON-ET apprise : w=(-2, -1) b=3
+0 0 -> 0
+0 1 -> 1
+1 0 -> 1
+1 1 -> 0
+La limite ne vient pas du neurone, elle vient de sa solitude.
+
+--- b047 - Correction du défi : majorité et parité ---
+Défi : la majorité (vote à trois) et la parité (nombre de 1 impair).
+Majorité : appris en 4 époques, w=[1, 1, 1] b=-1
+Parité   : échec après 20 époques
+
+--- b048 - La dégringolade des fonctions apprenables ---
+2 entrées : 14 apprenables sur 16 (87.5 %) - valeur connue : 14
+3 entrées : 104 apprenables sur 256 (40.6 %) - valeur connue : 104
+4 entrées : 1882 apprenables sur 65536 (2.9 %) - valeur connue : 1882
+
+--- b049 - Le test de séparabilité offert par le perceptron ---
+ET        séparable     : zéro erreur à l'époque 6
+OU        séparable     : zéro erreur à l'époque 4
+NON-ET    séparable     : zéro erreur à l'époque 6
+XOR       non séparable : l'état de l'époque 3 est celui de l'époque 2 (boucle)
+Majorité  séparable     : zéro erreur à l'époque 4
+Parité    non séparable : l'état de l'époque 3 est celui de l'époque 2 (boucle)
+
+--- b051 - Récapitulatif ---
+- somme pondérée + biais, puis fonction d'activation
+- poids = importance de chaque entrée, biais = hauteur de la barre
+- activations : seuil (marche), sigmoïde (S), ReLU (rampe)
+- règle de Rosenblatt : on ne corrige que les erreurs ; elle converge
+-   dès que les données sont linéairement séparables (Novikoff)
+- marche remplacée par une sigmoïde = régression logistique
+- une seule frontière droite : XOR et parité restent hors d'atteinte
+Un neurone seul est une brique, pas un bâtiment.
+
+==================================================================
+Figures
+==================================================================
+figure enregistrée : sorties/frontieres.png
+figure enregistrée : sorties/activations.png
+figure enregistrée : sorties/erreurs.png
+
+Un neurone seul est une brique, pas un bâtiment.
+Prochain épisode : Construire un Réseau Multi-Couches. À très vite !

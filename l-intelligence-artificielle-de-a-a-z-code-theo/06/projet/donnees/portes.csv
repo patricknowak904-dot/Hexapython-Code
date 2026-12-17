@@ -1,0 +1,17 @@
+porte,x1,x2,cible
+ET,0,0,0
+ET,0,1,0
+ET,1,0,0
+ET,1,1,1
+OU,0,0,0
+OU,0,1,1
+OU,1,0,1
+OU,1,1,1
+NON-ET,0,0,1
+NON-ET,0,1,1
+NON-ET,1,0,1
+NON-ET,1,1,0
+XOR,0,0,0
+XOR,0,1,1
+XOR,1,0,1
+XOR,1,1,0
